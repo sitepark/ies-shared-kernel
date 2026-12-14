@@ -33,4 +33,13 @@ public interface CodeVerificationService {
    *     completed
    */
   CodeVerificationChallenge finishChallenge(String challengeId, int code);
+
+  /**
+   * Discards a running challenge, e.g. because its code could not be sent. The next {@link
+   * #startChallenge} for its payload then starts a new challenge whose code is to be sent, instead
+   * of returning the running one. Does nothing for an unknown, finished or expired challenge.
+   *
+   * @param challengeId Unique identifier of the challenge
+   */
+  void discardChallenge(String challengeId);
 }
