@@ -59,4 +59,26 @@ public interface CodeVerificationService {
    * @param challengeId Unique identifier of the challenge
    */
   void discardChallenge(String challengeId);
+
+  /**
+   * Prepares sending the code of the challenge of the payload again: starts a new challenge if none
+   * is running, otherwise returns the running one, honouring the resend cooldown.
+   *
+   * <p>A resend keeps the code and the failed attempts of the running challenge: it gives no
+   * further guesses. The length of the cooldown and when a challenge is locked are up to the
+   * implementation. Unlike {@link #startChallenge}, the {@link CodeVerificationChallenge#sendCode()
+   * sendCode} flag of the returned challenge says nothing; {@link CodeVerificationResend#outcome()}
+   * says whether the code is to be sent.
+   *
+   * <p>If the code of a new challenge ({@link CodeVerificationResend.Outcome#NEW}) cannot be sent,
+   * discard it with {@link #discardChallenge}. A running challenge whose code could not be sent
+   * again stays running: its code may already have reached the user.
+   *
+   * @param payload Contains identification information for the verification process
+   * @return The challenge of the payload and whether its code is to be sent
+   * @throws CodeVerificationFailedException with reason {@link
+   *     CodeVerificationFailedException.Reason#LOCKED LOCKED} if the running challenge is locked
+   * @throws IllegalArgumentException if the payload is invalid
+   */
+  CodeVerificationResend resendChallenge(CodeVerificationPayload payload);
 }
